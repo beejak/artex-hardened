@@ -1,3 +1,5 @@
+> **Hardened fork** — supply-chain-hardened continuation of [BaaRai/ARTEX](https://github.com/BaaRai/ARTEX) (itself a continuation of `Autumn-27/ARTEX`). See [HARDENING.md](HARDENING.md) and [NOTICE](NOTICE). AGPL-3.0.
+
 <div align="center">
 
 <img src="web/public/logo.svg" width="84" alt="ARTEX logo" />

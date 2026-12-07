@@ -127,10 +127,9 @@ ensure_docker(){
   esac
 }
 
-# install_docker_linux uses get.docker.com only on the distros it supports. That
-# script keys its repo URL off /etc/os-release ID + codename, so on derivatives
-# such as Kali it writes a repo for a nonexistent release (debian kali-rolling)
-# and leaves apt broken. Other apt-based distros get the distro's own packages.
+# install_docker_linux installs Docker from each distro's own package repos.
+# No pipe-to-shell: get.docker.com (curl | sh) is deliberately not used here, so
+# installing never executes a remote script as root from an unauthenticated fetch.
 install_docker_linux(){
   local id="" id_like=""
   if [ -r /etc/os-release ]; then
@@ -138,13 +137,28 @@ install_docker_linux(){
     id_like="$(. /etc/os-release && echo "${ID_LIKE:-}")"
   fi
   case "$id" in
-    ubuntu|debian|raspbian|centos|fedora|rhel|sles)
-      curl -fsSL https://get.docker.com | sh
+    ubuntu|debian|raspbian)
+      : ;; # fall through to the apt path below
+    centos|fedora|rhel|sles)
+      if command -v dnf >/dev/null 2>&1; then
+        sudo dnf install -y docker docker-compose-plugin \
+          || die "automatic Docker install failed on '${id}'; install docker + the compose plugin manually and retry"
+      elif command -v yum >/dev/null 2>&1; then
+        sudo yum install -y docker docker-compose-plugin \
+          || die "automatic Docker install failed on '${id}'; install docker + the compose plugin manually and retry"
+      else
+        die "automatic Docker install is not supported on '${id}'; install docker + the compose plugin yourself and retry"
+      fi
+      if command -v systemctl >/dev/null 2>&1; then
+        sudo systemctl enable --now docker || true
+      fi
       return ;;
+    *)
+      die "automatic Docker install is not supported on '${id:-unknown}'; please install docker + the compose plugin yourself and retry" ;;
   esac
   command -v apt-get >/dev/null 2>&1 \
     || die "automatic Docker install is not supported on '${id:-unknown}'; please install docker + the compose plugin yourself and retry"
-  info "'${id:-unknown}' (like: ${id_like:-n/a}) is not supported by get.docker.com; installing from the distro's apt repos"
+  info "'${id:-unknown}' (like: ${id_like:-n/a}): installing docker from the distro's apt repos"
   # Drop a broken repo left by an earlier get.docker.com run (it fails every apt update).
   # Match the URI and the distro id anywhere in the file: in a one-line .list entry
   # they share a line, but in a deb822 .sources file the URIs and Suites fields are

@@ -1,0 +1,23 @@
+ARTEX (this repository)
+=======================
+
+This is a hardened fork of the ARTEX autonomous penetration testing system.
+
+Upstream lineage:
+  - Autumn-27/ARTEX   original author, AGPL-3.0, withdrawn October 2026
+  - BaaRai/ARTEX      community continuation, AGPL-3.0
+
+This fork: beejak/artex-hardened
+
+License: GNU Affero General Public License v3.0 (see LICENSE).
+
+All original copyright and authorship is retained. This fork keeps the AGPL-3.0
+license and attribution to the original authors (Autumn-27, BaaRai, and the
+contributors listed in the upstream repository history).
+
+Hardening changes applied on top of upstream (see HARDENING.md):
+  - Removed `curl | sh` pipe-to-shell from install.sh; Docker is installed from
+    the distro's own package repositories only.
+  - All base images and third-party tools remain pinned by SHA-256 digest.
+  - Panel/runner privilege separation retained: docker.sock is mounted only on
+    the isolated runner service, never on the panel.
