@@ -76,6 +76,24 @@ Full walkthrough: [`docs/SETUP.md`](docs/SETUP.md).
 | `artex-worker:local` | Per-task agent sandbox | 433 MB |
 | `artex-egress-proxy:local` | Per-task egress proxy (traffic audit) | 136 MB |
 
+## Prebuilt images (GHCR)
+
+Skip the build and pull the published images from GitHub Container Registry:
+
+```bash
+docker pull ghcr.io/beejak/artex-hardened:dev
+docker pull ghcr.io/beejak/artex-hardened-runner:dev
+docker pull ghcr.io/beejak/artex-hardened-worker:dev
+docker pull ghcr.io/beejak/artex-hardened-egress-proxy:dev
+```
+
+| Image | Digest |
+|---|---|
+| `ghcr.io/beejak/artex-hardened:dev` | `sha256:e1830600539063c387ff441c20ac66c91aa018e0b0ead437779918c00979992b` |
+| `ghcr.io/beejak/artex-hardened-runner:dev` | `sha256:482358a7d05746d4b55c4359e24c8147c5ddbdad778ba3add13f7842b25bee01` |
+| `ghcr.io/beejak/artex-hardened-worker:dev` | `sha256:5243ed4b48ae2b8520bad543229cca14f402ba5922ccaaa11274a55d7a36331c` |
+| `ghcr.io/beejak/artex-hardened-egress-proxy:dev` | `sha256:79eb5352c1c1ba47904cb79191cc2d34e9d0d22e7c8ea6caf3aa409f57566a49` |
+
 ## Security
 
 - Report vulnerabilities responsibly (see the upstream `SECURITY.md` for the
