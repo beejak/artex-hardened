@@ -42,6 +42,7 @@ Full details: [`HARDENING.md`](HARDENING.md) and [`BUILD.md`](BUILD.md).
 | Doc | What it covers |
 |---|---|
 | [`docs/SETUP.md`](docs/SETUP.md) | First-time setup, step by step, from zero to first task |
+| [`docs/SYSTEM-DESIGN.md`](docs/SYSTEM-DESIGN.md) | Architecture, network, and sequence diagrams; trust boundaries |
 | [`docs/USAGE.md`](docs/USAGE.md) | Offensive (authorized testing) and defensive (detection, purple-team) use |
 | [`docs/PROMPTS.md`](docs/PROMPTS.md) | Curated planner-goal prompt library for recon, web/API testing, code audit, findings chaining |
 | [`BUILD.md`](BUILD.md) | Provenance, build log, image digests |
