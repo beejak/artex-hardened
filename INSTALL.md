@@ -29,8 +29,8 @@ add it later in the UI.
 ## Option 1: one-click script, recommended
 
 ```bash
-git clone https://github.com/BaaRai/ARTEX.git
-cd ARTEX
+git clone https://github.com/beejak/artex-hardened.git
+cd artex-hardened
 ./install.sh
 ```
 
@@ -47,8 +47,8 @@ docker compose logs artex | grep "Setup token"
 ## Option 2: Docker Compose manual
 
 ```bash
-git clone https://github.com/BaaRai/ARTEX.git
-cd ARTEX
+git clone https://github.com/beejak/artex-hardened.git
+cd artex-hardened
 cp .env.example .env            # set POSTGRES_PASSWORD, optionally an LLM key
 # set ARTEX_RUNNER_TOKEN too: Compose refuses to start while it is empty
 # (openssl rand -hex 32)
@@ -203,9 +203,10 @@ does not reset an existing password.
 
 ### The GHCR image cannot be pulled
 
-`ghcr.io/baarai/artex:0.7.1` pulls without GHCR credentials. A `denied` error means the tag is
-misspelled or predates the first publish: set `ARTEX_IMAGE_TAG` to a published tag (`0.7.1` or
-`latest`), or use the checkout build in [Option 2](#option-2-docker-compose-manual).
+`ghcr.io/beejak/artex-hardened:dev` is the published image. If it is private you must
+`docker login ghcr.io` first. A `denied` error means the tag is misspelled or the package
+visibility is still private (set it public in the GitHub package settings), or use the
+checkout build in [Option 2](#option-2-docker-compose-manual).
 
 ## Update and back up
 
