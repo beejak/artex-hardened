@@ -623,6 +623,25 @@ func (b *DockerBackend) localAuditDir(taskID string) string {
 	return filepath.Join(b.cfg.AuditRoot, taskID)
 }
 
+// ensureWorkdir creates the workdir subdirectory under the task workspace and
+// gives it to the worker uid so a Docker exec whose WorkingDir points at it can
+// chdir before starting the command. Without this, an exec with a workdir like
+// /workspace/i20 fails with "chdir to cwd ... no such file or directory".
+func (b *DockerBackend) ensureWorkdir(taskID, workdir string) error {
+	if workdir == "" || workdir == "/" || workdir == "/workspace" {
+		return nil
+	}
+	rel := strings.TrimPrefix(workdir, "/workspace/")
+	if rel == workdir || rel == "" || strings.Contains(rel, "..") {
+		return fmt.Errorf("%w: workdir must stay inside /workspace (got %q)", ErrBadRequest, workdir)
+	}
+	dir := filepath.Join(b.localTaskDir(taskID), filepath.FromSlash(rel))
+	if err := os.MkdirAll(dir, 0o775); err != nil {
+		return err
+	}
+	return os.Chown(dir, WorkerUID, WorkerGID)
+}
+
 func scopeFingerprint(domains, cidrs []string) string {
 	d := append([]string(nil), domains...)
 	c := append([]string(nil), cidrs...)
@@ -854,6 +873,10 @@ func (b *DockerBackend) Exec(ctx context.Context, taskID string, req ExecRequest
 	tc.cleanupMu.Unlock()
 	if workerID == "" {
 		return ExecResponse{}, fmt.Errorf("%w: task %s worker was removed", ErrNotFound, taskID)
+	}
+
+	if err := b.ensureWorkdir(taskID, req.Workdir); err != nil {
+		return ExecResponse{}, err
 	}
 
 	// Wrap argv with artex-exec-wrap so every exec gets its own process group,
