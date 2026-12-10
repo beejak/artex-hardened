@@ -15,6 +15,25 @@ import (
 	"github.com/Autumn-27/artex/sandbox"
 )
 
+// defaultPassiveReconDomains are the registrable domains of read-only passive
+// reconnaissance services (certificate transparency, passive DNS, the Wayback
+// Machine, scan archives) that every task may reach for subdomain discovery.
+// They are added to the sandbox egress allowlist regardless of the target's
+// own scope, because they answer queries about a target without being part of
+// it. An operator can trim or extend the set here.
+var defaultPassiveReconDomains = []string{
+	"crt.sh",
+	"certspotter.com",  // api.certspotter.com
+	"alienvault.com",   // otx.alienvault.com
+	"archive.org",      // web.archive.org
+	"urlscan.io",
+	"hackertarget.com", // api.hackertarget.com
+	"threatminer.org",
+	"dnsdumpster.com",
+	"rapiddns.io",
+	"commoncrawl.org", // index.commoncrawl.org
+}
+
 // SandboxClient is the subset of *sandbox.Client used by the panel server & engine.
 type SandboxClient interface {
 	Health(ctx context.Context) (sandbox.HealthResponse, error)
@@ -197,6 +216,10 @@ func taskSandboxRunInfoChecked(pg *db.DB, dataDir, taskID string) (agent.Sandbox
 		}
 	} else {
 		errs = append(errs, fmt.Errorf("task_intercept_rules: %w", err))
+	}
+	// Passive recon sources are always reachable, for any target.
+	for _, d := range defaultPassiveReconDomains {
+		addDom(d)
 	}
 	return info, errors.Join(errs...)
 }
