@@ -105,7 +105,13 @@ func isReservedEnvName(name string) bool {
 		"BASH_ENV", "ENV", "SHELLOPTS", "BASHOPTS", "PS4", "IFS", "PROMPT_COMMAND",
 		"GCONV_PATH", "GLIBC_TUNABLES", "PYTHONPATH", "PYTHONSTARTUP", "PYTHONHOME",
 		"NODE_OPTIONS", "PERL5OPT", "PERL5LIB", "RUBYOPT", "JAVA_TOOL_OPTIONS",
-		"GIT_SSH_COMMAND", "GIT_CONFIG_PARAMETERS":
+		"GIT_SSH_COMMAND", "GIT_CONFIG_PARAMETERS",
+		// MITM CA trust vars: the worker routes through the egress proxy, which
+		// preserves real target certs, so the recording MITM's CA must never be
+		// forced onto the worker's toolchain (curl would error 77 on the missing
+		// panel path; python/git would replace their system trust store).
+		"SSL_CERT_FILE", "CURL_CA_BUNDLE", "REQUESTS_CA_BUNDLE",
+		"GIT_SSL_CAINFO", "NODE_EXTRA_CA_CERTS":
 		return true
 	}
 	return strings.HasPrefix(u, "LD_")
