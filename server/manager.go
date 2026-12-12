@@ -1223,6 +1223,14 @@ func (m *Manager) targetGateEndpoints() []string {
 	if on {
 		out = append(out, searchBackendEndpoints[backend])
 	}
+	// Per-task sandbox egress proxy (HTTP :3128 + SOCKS5 :1080): the worker's
+	// HTTP(S)_PROXY/ALL_PROXY names it on a command line (curl --proxy/-x), and
+	// the target gate must not hold the platform's own proxy for approval.
+	m.mu.RLock()
+	for taskID := range m.tasks {
+		out = append(out, "artex-egress-"+taskID+":3128", "artex-egress-"+taskID+":1080")
+	}
+	m.mu.RUnlock()
 	return append(out, searchProxy, m.ProxyAddr(), m.GlobalProxy())
 }
 
