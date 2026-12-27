@@ -748,6 +748,12 @@ func (b *DockerBackend) ensureTask(ctx context.Context, taskID string, scopeDoma
 				"NanoCpus":       int64(500_000_000),
 				"NetworkMode":    netName,
 				"Binds":          []string{b.hostAuditDir(ctx, taskID) + ":/audit:rw"},
+				// Bound the container json log so a chatty task cannot fill the
+				// daemon disk; matches the long-running services in docker-compose.yml.
+				"LogConfig": map[string]any{
+					"Type":   "json-file",
+					"Config": map[string]string{"max-size": "10m", "max-file": "3"},
+				},
 			},
 		}
 		// Omit "Dns" when unset so the serialized spec stays byte-identical
@@ -829,6 +835,12 @@ func (b *DockerBackend) ensureTask(ctx context.Context, taskID string, scopeDoma
 				},
 				"Binds":       []string{b.hostTaskDir(ctx, taskID) + ":/workspace:rw"},
 				"NetworkMode": netName,
+				// Bound the container json log so a chatty task cannot fill the
+				// daemon disk; matches the long-running services in docker-compose.yml.
+				"LogConfig": map[string]any{
+					"Type":   "json-file",
+					"Config": map[string]string{"max-size": "10m", "max-file": "3"},
+				},
 			},
 		}
 		wid, err := b.createContainer(ctx, workerName, workerSpec)

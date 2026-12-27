@@ -302,6 +302,9 @@ type Manager struct {
 	tavilyKey        string
 	keenableKey      string
 	webSearchProxy   string
+	deepSeekBaseURL  string
+	deepSeekKey      string
+	deepSeekModel    string
 	// globalProxy is the egress proxy all target traffic routes through
 	// (http/https/socks5, optional user:pass). Empty = direct. When traffic
 	// capture is on it becomes the MITM's upstream; when capture is off it is
@@ -324,6 +327,13 @@ const (
 	settingTavilyKey           = "tavily_search_api_key"
 	settingKeenableKey         = "keenable_search_api_key"
 	settingWebSearchProxy      = "web_search_proxy"
+	// Standalone DeepSeek search creds: the "deepseek" web-search backend spends one
+	// model call per search on DeepSeek's Anthropic-format messages endpoint, so it
+	// needs its own base URL / key / model rather than borrowing the active LLM
+	// profile (which may be a non-DeepSeek router that can't serve server-side search).
+	settingDeepSeekSearchBaseURL = "deepseek_search_base_url"
+	settingDeepSeekSearchAPIKey  = "deepseek_search_api_key"
+	settingDeepSeekSearchModel   = "deepseek_search_model"
 	// settingGlobalProxy is the global egress proxy for all target traffic
 	// (http/https/socks5). Empty = direct. Distinct from web_search_proxy (which
 	// only routes the search backend) and the per-profile LLM proxy.
@@ -594,6 +604,15 @@ func NewManager(dir, proxyAddr string) (*Manager, error) {
 	if v, ok, _ := pg.GetSetting(settingWebSearchProxy); ok {
 		m.webSearchProxy = v
 	}
+	if v, ok, _ := pg.GetSetting(settingDeepSeekSearchBaseURL); ok {
+		m.deepSeekBaseURL = v
+	}
+	if v, ok, _ := pg.GetSetting(settingDeepSeekSearchAPIKey); ok {
+		m.deepSeekKey = v
+	}
+	if v, ok, _ := pg.GetSetting(settingDeepSeekSearchModel); ok {
+		m.deepSeekModel = v
+	}
 	m.enrich = enrich.New(m.assets, m.ProxyAddr, 4)
 	// Panel-side asset probes are agent-triggered: while the sandbox is required,
 	// they leave through the task's sandbox egress policy, as WebFetch and custom
@@ -736,14 +755,23 @@ func (m *Manager) WebSearchOpts() agent.WebSearchOpts {
 	return o
 }
 
-// deepSeekSearchCreds resolves the credentials the "deepseek" search backend
-// borrows from the active LLM profile (it has no key of its own). Whether that
-// profile can actually drive server-side search — DeepSeek exposes it only on
-// the Anthropic-format endpoint — is deliberately NOT validated here: the UI
-// states the requirement and the user decides. A profile that can't serve it
-// simply fails at search time (or at the settings page's Test button), which is
-// the same feedback every other backend gives for a bad key.
+// deepSeekSearchCreds resolves the credentials the "deepseek" search backend uses.
+// It prefers the standalone deepseek_search_* settings (base URL / key / model,
+// stored in the settings table) and falls back to borrowing the active LLM profile
+// when they are unset. Whether the result can actually drive server-side search —
+// DeepSeek exposes it only on the Anthropic-format endpoint — is deliberately NOT
+// validated here: a value that can't serve it simply fails at search time, the same
+// feedback every other backend gives for a bad key.
 func (m *Manager) deepSeekSearchCreds() (baseURL, apiKey, model string) {
+	// Prefer the standalone deepseek_search_* settings (DB-only). Only when they
+	// are absent fall back to borrowing the active LLM profile, which is the
+	// legacy behaviour and only works when that profile is DeepSeek-format.
+	m.mu.RLock()
+	baseURL, apiKey, model = m.deepSeekBaseURL, m.deepSeekKey, m.deepSeekModel
+	m.mu.RUnlock()
+	if strings.TrimSpace(baseURL) != "" && strings.TrimSpace(apiKey) != "" {
+		return baseURL, apiKey, model
+	}
 	p, err := m.pg.ActiveProfile()
 	if err != nil || p == nil {
 		return "", "", ""
