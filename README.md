@@ -45,9 +45,28 @@ Full details: [`HARDENING.md`](HARDENING.md) and [`BUILD.md`](BUILD.md).
 | [`docs/SYSTEM-DESIGN.md`](docs/SYSTEM-DESIGN.md) | Architecture, network, and sequence diagrams; trust boundaries |
 | [`docs/USAGE.md`](docs/USAGE.md) | Offensive (authorized testing) and defensive (detection, purple-team) use |
 | [`docs/PROMPTS.md`](docs/PROMPTS.md) | Curated planner-goal prompt library for recon, web/API testing, code audit, findings chaining |
+| [`docs/ARSENAL.md`](docs/ARSENAL.md) | Arsenal-kit integration: skills, custom tools, MCP presets, stealth/decoy OPSEC, C2 + redirector |
 | [`BUILD.md`](BUILD.md) | Provenance, build log, image digests |
 | [`HARDENING.md`](HARDENING.md) | Exactly what was hardened and why |
 | [`NOTICE`](NOTICE) | License + attribution |
+
+## Arsenal kit
+
+Cherry-picked from `JoasASantos/artex-arsenal-kit` into the platform, all
+**authorized-use-only** and disabled-by-default where it drives external tooling:
+
+- **11 skills** — post-exploitation, attack-path chaining, CVE research, web
+  exploitation, decoy/honeypot detection, stealth, C2 and redirector operations.
+- **20 custom tools** — recon/scan, web/injection probes, JWT, utilities, and the
+  `decoy_detect` OPSEC scanner.
+- **10 MCP presets** — reverse-engineering bridges (rea, IDA, radare2, Binary Ninja,
+  Frida, Burp, Metasploit) plus C2-adapters and redirector.
+- **Stealth + OPSEC** — `stealth`/`quiet`/`balanced`/`aggressive` noise profiles,
+  opt-in assessment label, decoy/honeypot detection.
+- **C2 adapters + redirector** — dependency-free Sliver/Adaptix/CobaltStrike/generic
+  adapters and a scope-enforced execution/traffic hop (direct + reverse tunnel).
+
+Details: [`docs/ARSENAL.md`](docs/ARSENAL.md).
 
 ## Quick start
 

@@ -53,14 +53,16 @@ const MaxJitter = 250 * time.Millisecond
 
 // Profiles are the values of ARTEX_NOISE_PROFILE besides off (the default).
 var Profiles = map[string]Profile{
+	"stealth":    {Name: "stealth", RPS: 1, Burst: 2, MaxPerHost: 1, MaxGlobal: 4, Jitter: 1.0, CacheTTL: 2 * time.Minute, MaxRetries: 3, BaseDelay: 5 * time.Second, MaxDelay: 2 * time.Minute},
 	"quiet":      {Name: "quiet", RPS: 2, Burst: 4, MaxPerHost: 1, MaxGlobal: 8, Jitter: 0.5, CacheTTL: time.Minute, MaxRetries: 3, BaseDelay: 2 * time.Second, MaxDelay: time.Minute},
 	"balanced":   {Name: "balanced", RPS: 5, Burst: 10, MaxPerHost: 2, MaxGlobal: 16, Jitter: 0.2, CacheTTL: 30 * time.Second, MaxRetries: 3, BaseDelay: time.Second, MaxDelay: 30 * time.Second},
 	"aggressive": {Name: "aggressive", RPS: 20, Burst: 40, MaxPerHost: 4, MaxGlobal: 32, Jitter: 0.1, CacheTTL: 10 * time.Second, MaxRetries: 2, BaseDelay: 500 * time.Millisecond, MaxDelay: 10 * time.Second},
 }
 
-// ProfileByName returns the profile name names (off, quiet, balanced or
-// aggressive, any case); ok is false for any other name, "" included. A profile
-// other than off carries ARTEX_TARGET_USER_AGENT; off stays a strict passthrough.
+// ProfileByName returns the profile name names (off, stealth, quiet, balanced
+// or aggressive, any case); ok is false for any other name, "" included. A
+// profile other than off carries ARTEX_TARGET_USER_AGENT; off stays a strict
+// passthrough.
 func ProfileByName(name string) (p Profile, ok bool) {
 	name = strings.ToLower(strings.TrimSpace(name))
 	if name == "off" {

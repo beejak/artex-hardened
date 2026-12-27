@@ -23,6 +23,7 @@ import (
 
 	"github.com/Autumn-27/artex/agent"
 	"github.com/Autumn-27/artex/config"
+	"github.com/Autumn-27/artex/customtools"
 	"github.com/Autumn-27/artex/db"
 	"github.com/Autumn-27/artex/egress"
 	"github.com/Autumn-27/artex/guard"
@@ -320,6 +321,31 @@ func (s *Server) seedPythonInterpreter() {
 	if p := detectPython(); p != "" {
 		_ = s.m.pg.SetSetting(settingPythonInterp, p)
 		slog.Info("[custom-tool] auto-detected python interpreter", "path", p)
+	}
+}
+
+// seedShippedCustomTools registers the repository's shipped custom tools
+// (customtools package) on startup — first-insert only, so a user's later edit
+// or delete is never resurrected. Runs after InitSecrets (which arms the exec
+// at-rest seal) and after wireTools seeded the built-in catalog.
+func (s *Server) seedShippedCustomTools() {
+	shipped, err := customtools.Shipped()
+	if err != nil {
+		slog.Error("[custom-tool] shipped seed parse failed", "err", err)
+		return
+	}
+	for _, t := range shipped {
+		if exist, err := s.m.pg.GetTool(t.Key); err != nil {
+			slog.Error("[custom-tool] seed lookup failed", "key", t.Key, "err", err)
+			continue
+		} else if exist != nil {
+			continue // already present (built-in or a prior seed/user edit): never overwrite
+		}
+		if err := s.m.pg.CreateCustomTool(&t); err != nil {
+			slog.Error("[custom-tool] seed failed", "key", t.Key, "err", err)
+			continue
+		}
+		slog.Info("[custom-tool] seeded", "key", t.Key, "kind", t.Kind)
 	}
 }
 
