@@ -31,6 +31,9 @@ Thumbs.db
 # claude code local state
 .claude/
 
+# local scratch notes (never committed)
+REMINDERS.md
+
 # single-binary artifact with embedded frontend
 /artex
 # intermediate artifacts left next to the executable by one-click update (staging file / backup / failed version / upgrade marker)
